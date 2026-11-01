@@ -9,7 +9,8 @@ Claude plan is limited): read only the files a task needs, keep replies short, a
 - Restart the shell: `serpantinumd stop && serpantinumd start`. Logs: `/run/user/1000/quickshell/by-id/*/log.log`
 - Edited originals are kept next to each file as `*.bak`
 - This folder: `serpantinum-mods.patch` (all text changes), `files/` (binary assets: Niko's 3D model),
-  `apply.sh` (re-applies everything after an update and links `~/.local/bin/niko`), `tools/` (model conversion scripts)
+  `apply.sh` (re-applies everything after an update and links `~/.local/bin/niko`), `install.sh` (full installer: packages, Claude sign-in, apply, settings, start),
+  `README.md`, `tools/` (model conversion scripts). This folder is a git repo (branch main) meant for a private GitHub repo
 - **After changing any modded file, regenerate the patch** (diff `.bak` vs current for edited files, `/dev/null` vs current
   for new files; list below) and re-copy `quickshell/dock/niko/` into `files/`. Check with `./apply.sh`
   ("already applied") and against a fresh copy of the `.bak` originals.
