@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Reapply local serpantinum mods (wallpaper search fix, matugen dock icons, wallpaper favorites, Niko desktop pet)
+# Reapply local serpantinum mods (wallpaper search fix, matugen-tinted dock icons, wallpaper favorites)
 # Run after updating/reinstalling serpantinum, then restart: serpantinumd stop && serpantinumd start
 
 MODS_DIR="$(dirname "$(realpath "$0")")"
 PATCH="$MODS_DIR/serpantinum-mods.patch"
-FILES="$MODS_DIR/files"
 TARGET="${SERPANTINUM_DIR:-$HOME/.local/share/serpantinum/src}"
 
 if [ ! -d "$TARGET" ]; then
@@ -12,17 +11,7 @@ if [ ! -d "$TARGET" ]; then
     exit 1
 fi
 
-# Binary assets (Niko's 3D model) can't live in a patch; copy them as-is.
-# Also put the `niko` command on PATH.
-copy_files() {
-    [ -d "$FILES" ] && cp -r "$FILES/." "$TARGET/"
-    if [ -f "$TARGET/scripts/niko/niko" ]; then
-        chmod +x "$TARGET/scripts/niko/niko"
-        mkdir -p "$HOME/.local/bin"
-        ln -sf "$TARGET/scripts/niko/niko" "$HOME/.local/bin/niko"
-    fi
-    return 0
-}
+copy_files() { return 0; }
 
 if patch -p1 -R --dry-run -s -f -d "$TARGET" < "$PATCH" >/dev/null 2>&1; then
     copy_files

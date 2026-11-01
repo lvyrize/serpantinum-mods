@@ -1,25 +1,15 @@
-# Niko + serpantinum mods
+# serpantinum-mods
 
-Personal mods for [serpantinum](https://github.com/ilyamiro/serpantinum) (Quickshell + Hyprland), including
-**Niko**, a 3D OneShot desktop pet with a Claude brain.
+Small personal mods for [serpantinum](https://github.com/ilyamiro/serpantinum) (Quickshell + Hyprland):
+- Wallpaper online search: DuckDuckGo retries, falls back to the Wallhaven API
+- Dock icons tinted with the matugen palette
+- Wallpaper picker favorites (Favorites tab + star on cards)
 
-## Install
+## Install on another machine
 ```bash
-git clone <this repo> ~/.config/serpantinum-mods
-cd ~/.config/serpantinum-mods
-./install.sh
+gh auth login
+gh repo clone lvyrize/serpantinum-mods ~/.config/serpantinum-mods
+~/.config/serpantinum-mods/apply.sh
 ```
-The installer checks/installs packages, signs in to Claude, applies the mods, asks what Niko should call you and starts him.
-After a serpantinum update, run `./apply.sh` again to re-apply the patch.
-
-## Commands
-`niko run | kill | restart | status` · `niko skins` (use your own picture, the name follows the file name) ·
-`niko personality` (default, tsundere, dumb, sarcastic, chaotic, cheerleader, custom)
-
-## Other mods
-Wallpaper online search (Wallhaven fallback), matugen-tinted dock icons, wallpaper favorites.
-
-## Notes
-- `serpantinum-mods.patch` holds all text changes; `files/` holds binary assets (Niko's model); `tools/` has the model conversion scripts.
-- Niko's 3D model is a third-party download: check its license and credit the modeler before making this repo public.
-- See `CLAUDE.md` for architecture notes.
+Rerun `apply.sh` after a serpantinum update, then `serpantinumd stop && serpantinumd start`.
+Niko, the desktop pet, lives in its own repo (`niko`).
