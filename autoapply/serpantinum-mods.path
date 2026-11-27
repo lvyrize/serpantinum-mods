@@ -1,0 +1,9 @@
+[Unit]
+Description=Re-apply serpantinum mods when serpantinum is installed or updated
+
+[Path]
+PathChanged=%h/.local/state/serpantinum/version
+Unit=serpantinum-mods.service
+
+[Install]
+WantedBy=default.target

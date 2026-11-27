@@ -1,0 +1,30 @@
+--- a/quickshell/reusables/display/AttachedSurface.qml
++++ b/quickshell/reusables/display/AttachedSurface.qml
+@@ -17,6 +17,8 @@
+     property real filletRadius: 0
+     property color color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+     property bool blur: true
++    // serpantinum-mods: strength of the liquid-glass rim/specular highlight (upstream default 0.45)
++    property real rim: 0.45
+     property string surfaceId: kind + ":" + Math.random().toString(36).slice(2)
+ 
+     readonly property var hostWindow: QsWindow.window
+@@ -319,6 +321,7 @@
+         radius: 0
+         field: root
+         surfaceEnabled: root.blur
++        rim: root.rim
+     }
+ 
+     ShaderEffect {
+--- a/quickshell/dock/DockContainer.qml
++++ b/quickshell/dock/DockContainer.qml
+@@ -236,6 +236,8 @@
+     AttachedSurface {
+         kind: "dock"
+         blur: dockWindow.dockBackground
++        // serpantinum-mods: no specular rim on the dock (it drew a white streaky line on the left fillet)
++        rim: 0
+         offset: Qt.point(containerRoot.x + dockTransform.x, containerRoot.y + dockTransform.y)
+         visible: containerRoot.visible && containerRoot.width > 0 && containerRoot.height > 0
+         color: ThemeBackend.liquidGlass ? "transparent" : Qt.alpha(ThemeBackend.base, dockWindow.dockOpacity)

@@ -1,0 +1,166 @@
+--- a/scripts/wallpaper/get_ddg_links.py
++++ b/scripts/wallpaper/get_ddg_links.py
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env python3
+ import sys, json, time, re, os
+-import urllib.request, urllib.parse, http.cookiejar
++import urllib.request, urllib.parse, urllib.error, http.cookiejar
+ 
+ QS_RUN_WP = os.environ.get("QS_RUN_WALLPAPER", "/tmp/quickshell/wallpaper")
+ CONTROL_FILE = os.path.join(QS_RUN_WP, "ddg_search_control")
+@@ -12,11 +12,71 @@
+     except Exception:
+         return "run"
+ 
+-def main():
+-    if len(sys.argv) < 2: 
++def wait_or_stop(seconds):
++    # Sleep in small steps so a stop request still ends the search promptly
++    end = time.time() + seconds
++    while time.time() < end:
++        if get_state() == "stop":
++            return False
++        time.sleep(0.5)
++    return True
++
++def fetch_json(url, headers, delays=(3, 6, 10, 15, 20)):
++    # DDG rate-limits i.js with HTTP 403/429 for ~20s after a few searches; back off and retry
++    for delay in delays:
++        try:
++            req = urllib.request.Request(url, headers=headers)
++            response = urllib.request.urlopen(req, timeout=10)
++            return json.loads(response.read().decode("utf-8"))
++        except urllib.error.HTTPError as e:
++            if e.code not in (403, 429):
++                return None
++        except (urllib.error.URLError, TimeoutError):
++            pass
++        if not wait_or_stop(delay):
++            return None
++    return None
++
++def emit(thumb, full, seen_urls):
++    if not thumb or not full or full in seen_urls:
+         return
+-        
+-    query = sys.argv[1].strip() + " wallpaper"
++    seen_urls.add(full)
++    try:
++        sys.stdout.write(f"{thumb}|{full}\n")
++        sys.stdout.flush()
++    except BrokenPipeError:
++        os._exit(0)
++
++def search_wallhaven(raw_query, seen_urls):
++    # Official public API, used when DDG blocks the scraper (rate limit / bot challenge)
++    headers = {"User-Agent": "serpantinum-wallpaper-picker"}
++    for page in range(1, 6):
++        state = get_state()
++        if state == "stop":
++            return
++        while state == "pause":
++            time.sleep(1)
++            state = get_state()
++
++        params = {
++            "q": raw_query,
++            "atleast": "1920x1080",
++            "purity": "100",
++            "sorting": "relevance",
++            "page": str(page)
++        }
++        data = fetch_json("https://wallhaven.cc/api/v1/search?" + urllib.parse.urlencode(params), headers)
++        if not data:
++            return
++
++        for res in data.get("data", []):
++            emit(res.get("thumbs", {}).get("large"), res.get("path"), seen_urls)
++
++        if page >= data.get("meta", {}).get("last_page", 0):
++            return
++
++def search_ddg(raw_query, seen_urls):
++    query = raw_query + " wallpaper"
+     
+     cj = http.cookiejar.CookieJar()
+     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+@@ -51,8 +111,7 @@
+     headers["Accept"] = "application/json, text/javascript, */*; q=0.01"
+ 
+     next_url = None
+-    seen_urls = set()
+-    
++
+     for _ in range(5): 
+         state = get_state()
+         if state == "stop": 
+@@ -72,42 +131,53 @@
+             "ex": "-1"
+         }
+ 
+-        if next_url: 
+-            url = "https://duckduckgo.com" + next_url
++        if next_url:
++            # DDG returns "next" as a relative path without a leading slash ("i.js?...")
++            url = urllib.parse.urljoin("https://duckduckgo.com/", next_url)
+             if "p=1" not in url: url += "&p=1"
+             if "vqd=" not in url: url += f"&vqd={vqd}"
+         else:
+             url = "https://duckduckgo.com/i.js?" + urllib.parse.urlencode(params)
+ 
+         try:
+-            req = urllib.request.Request(url, headers=headers)
+-            response = urllib.request.urlopen(req, timeout=10)
+-            data = json.loads(response.read().decode("utf-8"))
++            data = fetch_json(url, headers, delays=(3, 6, 10))
++            if data is None:
++                break
+             results = data.get("results", [])
+             
+             for res in results:
+                 width = int(res.get("width", 0))
+                 height = int(res.get("height", 0))
+                 if width >= 1920 and height >= 1080:
+-                    t, i = res.get("thumbnail"), res.get("image")
+-                    if t and i and i not in seen_urls:
+-                        seen_urls.add(i)
+-                        try:
+-                            sys.stdout.write(f"{t}|{i}\n")
+-                            sys.stdout.flush()
+-                        except BrokenPipeError:
+-                            os._exit(0) 
+-            
++                    emit(res.get("thumbnail"), res.get("image"), seen_urls)
++
+             next_url = data.get("next")
+             if not next_url: 
+                 break
+                 
+         except BrokenPipeError:
+             os._exit(0)
+-        except Exception: 
++        except Exception:
+             break
+ 
+-if __name__ == "__main__": 
++def main():
++    if len(sys.argv) < 2:
++        return
++
++    raw_query = sys.argv[1].strip()
++    seen_urls = set()
++
++    try:
++        search_ddg(raw_query, seen_urls)
++    except BrokenPipeError:
++        raise
++    except Exception:
++        pass
++
++    if not seen_urls and get_state() != "stop":
++        search_wallhaven(raw_query, seen_urls)
++
++if __name__ == "__main__":
+     try:
+         main()
+         sys.stdout.flush()

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Reapply local serpantinum mods (wallpaper search fix, matugen-tinted dock icons, wallpaper favorites)
-# Run after updating/reinstalling serpantinum, then restart: serpantinumd stop && serpantinumd start
+# Reapply local serpantinum mods after updating/reinstalling serpantinum.
+# Each file in patches/ is one mod and is applied on its own, so one mod that
+# no longer fits the new version does not block the others.
+# Then restart: serpantinumd stop && serpantinumd start
 
 MODS_DIR="$(dirname "$(realpath "$0")")"
-PATCH="$MODS_DIR/serpantinum-mods.patch"
 TARGET="${SERPANTINUM_DIR:-$HOME/.local/share/serpantinum/src}"
 
 if [ ! -d "$TARGET" ]; then
@@ -11,19 +12,26 @@ if [ ! -d "$TARGET" ]; then
     exit 1
 fi
 
-copy_files() { return 0; }
+applied=0
+failed=()
+for p in "$MODS_DIR"/patches/*.patch; do
+    name="$(basename "$p" .patch)"
+    if patch -p1 -R --dry-run -s -f -d "$TARGET" < "$p" >/dev/null 2>&1; then
+        echo "  ok    $name (already applied)"
+        continue
+    fi
+    if ! patch -p1 --dry-run -s -f -d "$TARGET" < "$p" >/dev/null 2>&1; then
+        echo "  FAIL  $name (update changed these files too much; nothing changed)"
+        failed+=("$name")
+        continue
+    fi
+    # keep the pristine upstream file as *.bak (used to regenerate the patch)
+    grep '^+++ b/' "$p" | sed 's|^+++ b/||; s|\t.*||' | while read -r f; do
+        cp -f "$TARGET/$f" "$TARGET/$f.bak"
+    done
+    patch -p1 -s -f -d "$TARGET" < "$p" && echo "  done  $name" && applied=$((applied + 1))
+done
 
-if patch -p1 -R --dry-run -s -f -d "$TARGET" < "$PATCH" >/dev/null 2>&1; then
-    copy_files
-    echo "Mods are already applied, nothing to do."
-    exit 0
-fi
-
-if ! patch -p1 --dry-run -s -f -d "$TARGET" < "$PATCH"; then
-    echo
-    echo "The update changed these files too much for the patch to apply cleanly."
-    echo "Nothing was changed. Ask for help re-porting the mods to the new version."
-    exit 1
-fi
-
-patch -p1 -s -f -d "$TARGET" < "$PATCH" && copy_files && echo "Mods applied. Restart the shell: serpantinumd stop && serpantinumd start"
+[ ${#failed[@]} -gt 0 ] && echo && echo "Ask for help re-porting: ${failed[*]}"
+[ $applied -gt 0 ] && echo && echo "Restart the shell: serpantinumd stop && serpantinumd start"
+exit 0

@@ -1,0 +1,12 @@
+[Unit]
+Description=Re-apply serpantinum mods
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/serpantinum-mods/autoapply/reapply.sh
+TimeoutStartSec=infinity
+Nice=10
+
+[Install]
+WantedBy=graphical-session.target
