@@ -1,6 +1,7 @@
 
 -- serpantinum-mods: your additions (re-added automatically if an update replaces this file)
 require("config/rules")
+require("config/startup")
 
 -- HyprMod managed settings
 require("hyprland-gui")

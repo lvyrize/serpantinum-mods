@@ -33,6 +33,26 @@ This folder holds their local wallpaper/dock changes so they survive serpantinum
 - Game profile in `~/.config/hypr/config/rules.lua`: `allow_tearing = true` + `immediate = true` rule for
   `steam_app_N`, `org.vinegarhq.Sober`, `gamescope` (tearing = lower input lag; VRR is off, 240 Hz). No daemon.
   Power profile is already `performance` permanently, so no switching. Sober autostarts at login (always open).
+- Startup apps in `~/.config/hypr/config/startup.lua` (required from hyprland.lua; the guard re-adds that line):
+  Zen -> ws1, Vesktop -> ws2, Sober -> ws3 via temporary class rules (`hl.window_rule(...)`, switched off with
+  `r:set_enabled(false)` after 180 s), Steam `-silent` and its main window closed to tray if it pops up during
+  startup. Also runs `powerprofilesctl set performance` and `scripts/monitor-watch.sh`.
+  `config/autostart.lua` is kept identical to upstream (updates overwrite it).
+- Hyprland 0.57 Lua API notes: dispatch = `hl.dispatch(hl.dsp.window.move({ workspace = "9", follow = false,
+  window = "address:0x..." }))`; `hl.timer(fn, { timeout = ms, type = "oneshot" })`; events via `hl.on("window.open", fn)`
+  (w.class, w.title, w.address, w.size.x); list APIs with `hyprctl repl '<lua>'`.
+
+## Tools
+- `tools/gpu-log.sh [minutes]`: logs Sonora state, GPU busy/clock, VRAM, GTT spill and top GPU users every 2 s to
+  `~/.local/state/serpantinum-mods/gpu-log.txt`. Used to chase the Sonora/Cyberpunk FPS drop (Sonora uses 0% GPU
+  when hidden or covered, ~7% when visible; 150 MB VRAM; PipeWire quantum unaffected; no raised GPU queue priority).
+- `tools/lower-priority.sh PID [NICE]`: renices every thread of a process and its children (default nice 10).
+  `~/.config/hypr/config/rules.lua` runs it for Sonora on `window.open`. Cause of the Sonora FPS drop (2026-11-27):
+  apps launched from Hyprland/quickshell inherit nice -12, the game runs at -5 (ananicy), and Cyberpunk uses FSR 3
+  frame generation, whose pacing thread drops generated frames when it is preempted, so FPS fell to the raw rate.
+- In-game FPS can be read from the Steam overlay counter: `grim -g "0,0 40x20"`, mask green pixels with
+  `magick -fx "(g-r>0.25)?0:1" -scale 600%`, then `tesseract --psm 7` (first token).
+- Tearing check: `hyprctl monitors -j` → `solitary`, `activelyTearing`. Any overlay-layer surface blocks both.
 
 ## Mods
 1. Wallpaper online search (`scripts/wallpaper/get_ddg_links.py`): DuckDuckGo retries, falls back to the Wallhaven API.
@@ -41,6 +61,10 @@ This folder holds their local wallpaper/dock changes so they survive serpantinum
 2b. Dock liquid-glass rim off (`reusables/display/AttachedSurface.qml` gets a `rim` property, `dock/DockContainer.qml`
    sets `rim: 0`) — `patches/25-dock-glass-rim.patch`. Since 2.5.4 the shader lights edges from the upper left and drew
    a white streaky line on the dock's left fillet.
+2c. Floating quick-actions edge strips hidden while a fullscreen window is focused (`quickactions/FloatingEdgeTrigger.qml`
+   gets `fullscreenHere`, `quickactions/Floating.qml` uses it in the four triggers' `visible`) —
+   `patches/40-fullscreen-tearing.patch`. The strips are 3 px overlay-layer surfaces; while any overlay surface is mapped,
+   Hyprland never makes the fullscreen game solitary, so the game profile's tearing never engaged.
 3. ~~Wallpaper picker favorites~~ — retired 2026-11-27: serpantinum 2.5.4 ships its own Favorites tab + star
    (stored in `~/.cache/serpantinum/wallpaper/favorites.txt`; the old mod's list was merged into it).
    Old patch kept in `patches/retired/` for reference; apply.sh ignores it.

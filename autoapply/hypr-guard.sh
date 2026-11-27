@@ -9,7 +9,7 @@ BACKUPS="${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum-mods/backups"
 
 [ -f "$HL" ] || { echo "  FAIL  hypr-config (hyprland.lua not found)"; exit 0; }
 
-markers=('require("config/rules")' 'require("hyprland-gui")' 'import-environment')
+markers=('require("config/rules")' 'require("config/startup")' 'require("hyprland-gui")' 'import-environment')
 missing=0
 for m in "${markers[@]}"; do grep -qF "$m" "$HL" || missing=$((missing + 1)); done
 

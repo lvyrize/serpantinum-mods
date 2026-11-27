@@ -1,0 +1,55 @@
+--- a/quickshell/quickactions/Floating.qml
++++ b/quickshell/quickactions/Floating.qml
+@@ -224,7 +224,7 @@
+                 screen: floatingWidget.screen
+                 host: floatingWidget
+                 edge: "top"
+-                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0)
++                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0) && !fullscreenHere
+                 inset: floatingWidget.topBound
+                 thickness: floatingWidget.edgeHitSize
+                 startA: floatingWidget.topEdgeA_x
+@@ -238,7 +238,7 @@
+                 screen: floatingWidget.screen
+                 host: floatingWidget
+                 edge: "bottom"
+-                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0)
++                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0) && !fullscreenHere
+                 inset: floatingWidget.screenHeight - floatingWidget.bottomBound
+                 thickness: floatingWidget.edgeHitSize
+                 startA: floatingWidget.bottomEdgeA_x
+@@ -252,7 +252,7 @@
+                 screen: floatingWidget.screen
+                 host: floatingWidget
+                 edge: "left"
+-                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0)
++                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0) && !fullscreenHere
+                 inset: floatingWidget.leftBound
+                 thickness: floatingWidget.edgeHitSize
+                 startA: floatingWidget.leftEdgeA_y
+@@ -266,7 +266,7 @@
+                 screen: floatingWidget.screen
+                 host: floatingWidget
+                 edge: "right"
+-                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0)
++                visible: !floatingWidget.visible && (lengthA > 0 || lengthB > 0) && !fullscreenHere
+                 inset: floatingWidget.screenWidth - floatingWidget.rightBound
+                 thickness: floatingWidget.edgeHitSize
+                 startA: floatingWidget.rightEdgeA_y
+--- a/quickshell/quickactions/FloatingEdgeTrigger.qml
++++ b/quickshell/quickactions/FloatingEdgeTrigger.qml
+@@ -15,6 +15,14 @@
+     property real lengthB: 0
+ 
+     readonly property bool horizontal: edge === "top" || edge === "bottom"
++    // serpantinum-mods: true while a fullscreen window is focused on this screen. Hyprland only
++    // hands the screen straight to a fullscreen game (direct scanout, tearing) when no overlay
++    // surface is mapped, and these strips are overlay surfaces, so Floating.qml hides them then.
++    readonly property bool fullscreenHere: {
++        const t = ToplevelManager.activeToplevel;
++        if (!t || !t.fullscreen) return false;
++        return !t.screens || t.screens.length === 0 || t.screens.indexOf(screen) !== -1;
++    }
+     readonly property bool hovered: visible && (areaA.containsMouse || areaB.containsMouse)
+ 
+     onVisibleChanged: {
