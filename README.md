@@ -4,15 +4,15 @@ Small personal mods for [serpantinum](https://github.com/ilyamiro/serpantinum) (
 - Wallpaper online search: DuckDuckGo retries, falls back to the Wallhaven API
 - Dock icons tinted with the theme colour
 - Dock liquid glass without the white rim streak on the left fillet
+- Media widget only follows Sonora (browser tabs like TikTok/YouTube in Zen are ignored; edit `allowedPlayers` in `patches/30-media-sonora-only.patch` to add players)
 - Game profile: games (Steam, Roblox/Sober) tear for lower input lag (rule in `~/.config/hypr/config/rules.lua`)
 - Auto re-apply after every update, incl. restoring your `hyprland.lua` additions (`autoapply/`)
 
-## Install on another machine
+## Install (one line)
+Needs serpantinum installed and the GitHub CLI logged in (`gh auth login`):
 ```bash
-gh auth login
-gh repo clone lvyrize/serpantinum-mods ~/.config/serpantinum-mods
-~/.config/serpantinum-mods/apply.sh
-~/.config/serpantinum-mods/autoapply/install.sh   # re-apply automatically after every update
+gh api repos/lvyrize/serpantinum-mods/contents/install.sh -H 'Accept: application/vnd.github.raw' | bash
 ```
-Rerun `apply.sh` after a serpantinum update (it applies each mod in `patches/` separately and lists any that need re-porting), then `serpantinumd stop && serpantinumd start`.
+It clones (or updates) this repo to `~/.config/serpantinum-mods`, links the Hyprland files (`hypr/`), installs the
+auto re-apply watcher, applies every patch and restarts the shell. Safe to rerun.
 Niko, the desktop pet, lives in its own repo (`niko`).
