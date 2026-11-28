@@ -20,7 +20,7 @@ else
     echo ":: Cloning $REPO"
     gh repo clone "$REPO" "$MODS"
 fi
-chmod +x "$MODS"/*.sh "$MODS"/autoapply/*.sh "$MODS"/scripts/*.sh "$MODS"/tools/*.sh
+chmod +x "$MODS"/*.sh "$MODS"/autoapply/*.sh "$MODS"/scripts/*.sh "$MODS"/tools/*.sh "$MODS"/terminal/*.sh "$MODS"/terminal/*/*.sh
 
 # 2. Hyprland-side mods (files serpantinum never ships, so updates leave them alone)
 #    rules.lua and startup.lua are linked to the repo, so edits to them show up in git.
@@ -38,6 +38,10 @@ done
 if [ ! -e "$HYPR/hyprland-gui.lua" ]; then
     cp "$MODS/hypr/hyprland-gui.lua" "$HYPR/" && echo "  done  hypr/hyprland-gui.lua (monitor layout)"
 fi
+
+# 2b. Terminal: spinning Arch logo, framed prompt, matugen colors and kitty border (terminal/)
+echo ":: Terminal"
+"$MODS/terminal/install.sh"
 
 # 3. Auto re-apply after every serpantinum update
 [ -n "$NO_SERVICE" ] || "$MODS/autoapply/install.sh"

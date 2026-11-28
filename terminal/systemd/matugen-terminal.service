@@ -1,0 +1,6 @@
+[Unit]
+Description=Generate terminal colors from the wallpaper with matugen
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/matugen/apply.sh

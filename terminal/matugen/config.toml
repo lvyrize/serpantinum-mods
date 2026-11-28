@@ -1,0 +1,39 @@
+# Terminal colors from the wallpaper (kitty, fish prompt, fastfetch, spinning logo).
+# Re-run by hand:  ~/.config/matugen/apply.sh
+# Runs automatically when Serpantinum changes the wallpaper (systemd: matugen-terminal.path).
+
+[config]
+
+# Normal terminal hues, pulled toward the wallpaper palette so they match it.
+[config.custom_colors]
+red = "#e06c75"
+green = "#98c379"
+yellow = "#e5c07b"
+blue = "#61afef"
+magenta = "#c678dd"
+cyan = "#56b6c2"
+
+[templates.kitty]
+input_path = "~/.config/matugen/templates/kitty.conf"
+output_path = "~/.config/kitty/themes/matugen.conf"
+post_hook = "pkill -USR1 -x kitty; true"
+
+[templates.fastfetch]
+input_path = "~/.config/matugen/templates/fastfetch.jsonc"
+output_path = "~/.config/fastfetch/config.jsonc"
+
+[templates.archfetch]
+input_path = "~/.config/matugen/templates/archfetch.json"
+output_path = "~/.config/fastfetch/colors.json"
+post_hook = "python3 ~/.config/fastfetch/archfetch.py --dump"
+
+[templates.prompt]
+input_path = "~/.config/matugen/templates/prompt-colors.fish"
+output_path = "~/.config/fish/prompt-colors.fish"
+post_hook = "fish ~/.config/fish/prompt-colors.fish"
+
+# Border around kitty windows (Hyprland). The hook applies it right away without a full reload.
+[templates.hypr_border]
+input_path = "~/.config/matugen/templates/hypr-kitty-border.lua"
+output_path = "~/.config/hypr/config/kitty-border.lua"
+post_hook = "hyprctl eval \"$(cat ~/.config/hypr/config/kitty-border.lua)\" >/dev/null; true"

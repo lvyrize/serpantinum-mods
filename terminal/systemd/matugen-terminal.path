@@ -1,0 +1,9 @@
+[Unit]
+Description=Recolor terminal when the Serpantinum wallpaper changes
+
+[Path]
+PathChanged=%h/.cache/serpantinum/wallpaper/current_wallpaper.png
+Unit=matugen-terminal.service
+
+[Install]
+WantedBy=default.target

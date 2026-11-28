@@ -6,6 +6,8 @@ Small personal mods for [serpantinum](https://github.com/ilyamiro/serpantinum) (
 - Dock liquid glass without the white rim streak on the left fillet
 - Media widget only follows Sonora (browser tabs like TikTok/YouTube in Zen are ignored; edit `allowedPlayers` in `patches/30-media-sonora-only.patch` to add players)
 - Game profile: games (Steam, Roblox/Sober) tear for lower input lag (rule in `~/.config/hypr/config/rules.lua`)
+- Terminal (`terminal/`): kitty + fish + fastfetch with a spinning Arch logo, an info card and a framed prompt,
+  colors from the wallpaper via matugen, and a thin matugen-colored border on kitty windows
 - Auto re-apply after every update, incl. restoring your `hyprland.lua` additions (`autoapply/`)
 
 ## Install (one line)

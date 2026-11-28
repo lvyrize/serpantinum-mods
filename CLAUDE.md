@@ -75,3 +75,16 @@ This folder holds their local wallpaper/dock changes so they survive serpantinum
 3. ~~Wallpaper picker favorites~~ — retired 2026-11-27: serpantinum 2.5.4 ships its own Favorites tab + star
    (stored in `~/.cache/serpantinum/wallpaper/favorites.txt`; the old mod's list was merged into it).
    Old patch kept in `patches/retired/` for reference; apply.sh ignores it.
+
+## Terminal (`terminal/`)
+- Every file is **symlinked** into place by `terminal/install.sh` (edit either path, commit here): kitty.conf, fish
+  config + `fish_prompt`/`fish_right_prompt`, `~/.config/fastfetch/archfetch.py` (+ ring/logo data, `panel.jsonc`),
+  `~/.config/matugen/` (config, apply.sh, templates), `matugen-terminal.{path,service}`, `~/.local/share/arch-rebrand/`.
+- `archfetch.py`: replays the clip's ring (150 frames) with a braille Arch logo spinning like a coin; a forked spinner
+  keeps animating at the idle prompt and is stopped by fish (`__archfetch_stop` on preexec/exit and on Enter, Ctrl+C,
+  Ctrl+L, Tab). Info card data comes from `fastfetch -c panel.jsonc --pipe`. Layout needs 101 columns (half-tile);
+  `PROMPT_LINES = 2` must match the prompt (blank line + 2 lines). `--static` prints without the spinner.
+- Colors: `matugen/apply.sh` (run by `matugen-terminal.path` when the wallpaper changes) writes generated files that
+  are NOT in git: `kitty/themes/matugen.conf`, `fastfetch/colors.json` + `config.jsonc`, `fish/prompt-colors.fish`,
+  `hypr/config/kitty-border.lua` (required with pcall from `hypr/config/rules.lua`; border tweaks go in
+  `matugen/templates/hypr-kitty-border.lua`, applied live by its post_hook via `hyprctl eval`).
