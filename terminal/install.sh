@@ -1,26 +1,20 @@
 #!/usr/bin/env bash
 # Terminal setup: kitty + fish + fastfetch with the spinning Arch logo, a framed prompt,
 # matugen colors from the wallpaper and a matugen-colored kitty border (Hyprland).
-# Links every file from this folder into place, so edits on either side show up in git.
+# Links every file from this folder into place (copies once on the shared profile; see ../place.sh).
 # Generated files (colors.json, kitty/themes/matugen.conf, hypr/config/kitty-border.lua, ...)
 # are not in git; matugen writes them. Safe to rerun. Run by ../install.sh.
 # Needs: kitty, fish, fastfetch, matugen, python3, a Nerd Font (JetBrains Mono).
 set -e
 
 T="$(cd "$(dirname "$0")" && pwd)"
+. "$T/../place.sh"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 BACKUPS="${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum-mods/backups"
 mkdir -p "$BACKUPS"
 
 link() {   # link <path under terminal/> <destination>
-    local src="$T/$1" dst="$2"
-    [ "$(readlink -f "$dst" 2>/dev/null)" = "$src" ] && { echo "  ok    terminal/$1 (linked)"; return; }
-    mkdir -p "$(dirname "$dst")"
-    if [ -e "$dst" ] && ! cmp -s "$src" "$dst"; then
-        cp -a "$dst" "$BACKUPS/$(basename "$dst").$(date +%F_%H%M%S)"
-        echo "  note  terminal/$1 differed; old copy saved in $BACKUPS"
-    fi
-    ln -sfn "$src" "$dst" && echo "  done  terminal/$1 (linked)"
+    place "$T/$1" "$2" "terminal/$1"
 }
 
 link kitty/kitty.conf                       "$CFG/kitty/kitty.conf"

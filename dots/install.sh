@@ -4,7 +4,8 @@
 #   personal only: btop, cava, mpv, micro, fish `kill`, default apps (mimeapps.list)
 #   shared profile: the settings lose the monitor list and dock pins, and the dock is switched on
 #
-# Linked files: edits on either side show up in git.
+# Linked files (personal): edits on either side show up in git. On the shared profile they are copied once
+# instead, so the owner's later changes never reach that machine (see ../place.sh).
 # Copied files (apps rewrite these by replacing the file, which would break a link):
 #   serpantinum/settings.json and mimeapps.list. They are copied the first time only, so settings you change in
 #   the UI later are not overwritten. FORCE_SETTINGS=1 copies them again. ./save.sh copies the live ones back here.
@@ -12,6 +13,7 @@
 set -e
 
 D="$(cd "$(dirname "$0")" && pwd)"
+. "$D/../place.sh"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum-mods"
 BACKUPS="$STATE/backups"
@@ -24,11 +26,7 @@ backup() {   # backup <file> <label>
 }
 
 link() {   # link <path under dots/> [destination]
-    local src="$D/$1" dst="${2:-$CFG/$1}"
-    [ "$(readlink -f "$dst" 2>/dev/null)" = "$src" ] && { echo "  ok    dots/$1 (linked)"; return; }
-    mkdir -p "$(dirname "$dst")"
-    if [ -e "$dst" ] && ! cmp -s "$src" "$dst"; then backup "$dst" "dots/$1"; fi
-    ln -sfn "$src" "$dst" && echo "  done  dots/$1 (linked)"
+    place "$D/$1" "${2:-$CFG/$1}" "dots/$1"
 }
 
 copy_once() {   # copy_once <path under dots/> [filter command]; replaces __HOME__ with this machine's $HOME

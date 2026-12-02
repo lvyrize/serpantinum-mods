@@ -77,15 +77,9 @@ fi
 chmod +x "$MODS"/*.sh "$MODS"/autoapply/*.sh "$MODS"/scripts/*.sh "$MODS"/tools/*.sh "$MODS"/terminal/*.sh \
     "$MODS"/terminal/*/*.sh "$MODS"/dots/*.sh
 
+. "$MODS/place.sh"
 link() {   # link <path in repo> <destination>
-    local src="$MODS/$1" dst="$2"
-    [ "$(readlink -f "$dst" 2>/dev/null)" = "$src" ] && { echo "  ok    $1 (linked)"; return; }
-    mkdir -p "$(dirname "$dst")"
-    if [ -e "$dst" ] && ! cmp -s "$src" "$dst"; then
-        cp -a "$dst" "$BACKUPS/$(basename "$dst").$(date +%F_%H%M%S)"
-        echo "  note  $1 differed; old copy saved in $BACKUPS"
-    fi
-    ln -sfn "$src" "$dst" && echo "  done  $1 (linked)"
+    place "$MODS/$1" "$2" "$1"
 }
 copy_if_missing() {   # copy_if_missing <path in repo> <destination>
     [ -e "$2" ] && return
