@@ -1,0 +1,2 @@
+-- Monitor layout. Empty = every screen at its preferred resolution (see config/monitors.lua).
+-- Set yours in serpantinum's display settings, or add hl.monitor({...}) blocks here.

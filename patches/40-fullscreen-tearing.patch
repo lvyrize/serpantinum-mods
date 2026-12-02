@@ -1,6 +1,6 @@
 --- a/quickshell/quickactions/Floating.qml
 +++ b/quickshell/quickactions/Floating.qml
-@@ -224,7 +224,7 @@
+@@ -234,7 +234,7 @@
                  screen: floatingWidget.screen
                  host: floatingWidget
                  edge: "top"
@@ -9,7 +9,7 @@
                  inset: floatingWidget.topBound
                  thickness: floatingWidget.edgeHitSize
                  startA: floatingWidget.topEdgeA_x
-@@ -238,7 +238,7 @@
+@@ -248,7 +248,7 @@
                  screen: floatingWidget.screen
                  host: floatingWidget
                  edge: "bottom"
@@ -18,7 +18,7 @@
                  inset: floatingWidget.screenHeight - floatingWidget.bottomBound
                  thickness: floatingWidget.edgeHitSize
                  startA: floatingWidget.bottomEdgeA_x
-@@ -252,7 +252,7 @@
+@@ -262,7 +262,7 @@
                  screen: floatingWidget.screen
                  host: floatingWidget
                  edge: "left"
@@ -27,7 +27,7 @@
                  inset: floatingWidget.leftBound
                  thickness: floatingWidget.edgeHitSize
                  startA: floatingWidget.leftEdgeA_y
-@@ -266,7 +266,7 @@
+@@ -276,7 +276,7 @@
                  screen: floatingWidget.screen
                  host: floatingWidget
                  edge: "right"

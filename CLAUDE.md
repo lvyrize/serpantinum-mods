@@ -27,8 +27,17 @@ This folder holds their local wallpaper/dock changes so they survive serpantinum
   The guard re-appends `autoapply/hyprland-additions.lua` if all three are missing (FAIL if only some are).
 - Hyprland 0.57 uses a **Lua config**: `hyprctl dispatch exec ...` does NOT work; launch with
   `hyprctl eval 'hl.exec_cmd([[cmd args]])'`. Runtime options: `hyprctl eval 'hl.config({ general = { ... } })'` (merges).
-- Install on a new machine (one line, see README): `install.sh` clones/pulls, links `hypr/`, runs
-  `autoapply/install.sh`, `apply.sh`, `hypr-guard.sh`, restarts the shell. Test: `HOME=<tmp> NO_SERVICE=1 NO_RESTART=1`. Logs: `journalctl --user -u serpantinum-mods`.
+- Install on a new machine (one line, see README; **this repo is public**, so never commit secrets or the weather
+  location): `install.sh` installs pacman packages incl. hyprland, runs serpantinum's installer if missing (works from
+  KDE: hyprland being installed makes it pick hyprland), clones/pulls, links `hypr/`, terminal, `dots/`, installs Sonora,
+  `autoapply/install.sh`, `apply.sh`, `hypr-guard.sh`, restarts the shell, prints `KEYBINDS.md`.
+  Profiles in `~/.local/state/serpantinum-mods/profile`: `personal` (this PC, `PERSONAL=1`) or `shared` (default, for
+  friends): shared uses `hypr/shared/` (rules without the game profile, stub startup.lua and monitor layout), skips
+  arch-rebrand and personal app configs, strips display/dock pins from settings, and writes `skip-patches`
+  (`40-fullscreen-tearing`), which apply.sh honours. Test: `HOME=<tmp> NO_PACKAGES=1 NO_SERVICE=1 NO_RESTART=1
+  NO_SONORA=1 NO_CHSH=1`; `Hyprland --verify-config -c <tmp>/.config/hypr/hyprland.lua`. Logs: `journalctl --user -u serpantinum-mods`.
+- `dots/`: keybinds.lua and env.lua (linked), serpantinum settings + mimeapps.list (copied once; `dots/save.sh` copies
+  the live ones back without the location), btop/cava/mpv/micro/fish kill (personal only).
 
 ## Hyprland-side mods (user-owned files, not touched by serpantinum updates)
 - Kept in this repo under `hypr/`: `config/rules.lua` and `config/startup.lua` are **symlinked** from
@@ -59,9 +68,10 @@ This folder holds their local wallpaper/dock changes so they survive serpantinum
 - Tearing check: `hyprctl monitors -j` → `solitary`, `activelyTearing`. Any overlay-layer surface blocks both.
 
 ## Mods
-1. Wallpaper online search (`scripts/wallpaper/get_ddg_links.py`): DuckDuckGo retries, falls back to the Wallhaven API.
-2. Dock icons tinted with the theme primary colour (`quickshell/dock/DockAppButton.qml`, `DockRunningButton.qml`,
-   MultiEffect) — `patches/20-dock-icon-tint.patch`.
+1. ~~Wallpaper online search~~ — retired 2026-12-02: serpantinum 2.6.3 ships retries and its own Wallhaven provider
+   (`get_wallhaven_links.py`). Old patch in `patches/retired/`.
+2. Dock icons tinted with the theme primary colour (`quickshell/dock/DockItemButton.qml`, MultiEffect;
+   2.6.3 merged DockAppButton/DockRunningButton into it) — `patches/20-dock-icon-tint.patch`.
 2b. Dock liquid-glass rim off (`reusables/display/AttachedSurface.qml` gets a `rim` property, `dock/DockContainer.qml`
    sets `rim: 0`) — `patches/25-dock-glass-rim.patch`. Since 2.5.4 the shader lights edges from the upper left and drew
    a white streaky line on the dock's left fillet.
@@ -70,8 +80,8 @@ This folder holds their local wallpaper/dock changes so they survive serpantinum
    `patches/40-fullscreen-tearing.patch`. The strips are 3 px overlay-layer surfaces; while any overlay surface is mapped,
    Hyprland never makes the fullscreen game solitary, so the game profile's tearing never engaged.
 2d. Media widget follows only Sonora: `singletons/audio/MprisController.qml` gets `allowedPlayers` + `isAllowedPlayer()`
-   (filters `activePlayer`, so bar, lock screen, popout and desktop widgets all ignore Zen/TikTok/YouTube) and
-   `bar/faces/media/MediaFace.qml` filters its player list — `patches/30-media-sonora-only.patch`.
+   (filters `activePlayer` and `players`, so bar, lock screen, popout and desktop widgets all ignore Zen/TikTok/YouTube;
+   since 2.6.3 MediaFace uses `MprisController.players`) — `patches/30-media-sonora-only.patch`.
 3. ~~Wallpaper picker favorites~~ — retired 2026-11-27: serpantinum 2.5.4 ships its own Favorites tab + star
    (stored in `~/.cache/serpantinum/wallpaper/favorites.txt`; the old mod's list was merged into it).
    Old patch kept in `patches/retired/` for reference; apply.sh ignores it.

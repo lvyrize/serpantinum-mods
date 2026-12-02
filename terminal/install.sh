@@ -38,8 +38,10 @@ done
 link systemd/matugen-terminal.service "$CFG/systemd/user/matugen-terminal.service"
 link systemd/matugen-terminal.path    "$CFG/systemd/user/matugen-terminal.path"
 # "cachyos" -> "arch" rebrand; run by hand: sudo ~/.local/share/arch-rebrand/arch-rebrand.sh
-link arch-rebrand/arch-rebrand.sh "$HOME/.local/share/arch-rebrand/arch-rebrand.sh"
-link arch-rebrand/watermark.png   "$HOME/.local/share/arch-rebrand/watermark.png"
+if [ "${PROFILE:-personal}" = personal ]; then
+    link arch-rebrand/arch-rebrand.sh "$HOME/.local/share/arch-rebrand/arch-rebrand.sh"
+    link arch-rebrand/watermark.png   "$HOME/.local/share/arch-rebrand/watermark.png"
+fi
 
 # Recolor whenever serpantinum changes the wallpaper, and once now.
 if [ -z "$NO_SERVICE" ]; then

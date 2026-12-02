@@ -16,6 +16,11 @@ applied=0
 failed=()
 for p in "$MODS_DIR"/patches/*.patch; do
     name="$(basename "$p" .patch)"
+    # Patches listed in skip-patches (one name per line; the installer writes it for the shared profile)
+    if grep -qxF "$name" "${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum-mods/skip-patches" 2>/dev/null; then
+        echo "  skip  $name"
+        continue
+    fi
     if patch -p1 -R --dry-run -s -f -d "$TARGET" < "$p" >/dev/null 2>&1; then
         echo "  ok    $name (already applied)"
         continue

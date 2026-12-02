@@ -1,16 +1,16 @@
---- a/quickshell/dock/DockAppButton.qml
-+++ b/quickshell/dock/DockAppButton.qml
+--- a/quickshell/dock/DockItemButton.qml
++++ b/quickshell/dock/DockItemButton.qml
 @@ -1,4 +1,5 @@
  import QtQuick
 +import QtQuick.Effects
  import QtQuick.Layouts
  import "../"
  import "../reusables"
-@@ -213,6 +214,14 @@
+@@ -237,6 +238,14 @@
  
-                 visible: source !== "" && status === Image.Ready && !failedLoad
+                 visible: source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
  
-+                // Tint icons with the matugen primary color so they follow the wallpaper
++                // Tint icons with the theme primary color so they follow the wallpaper
 +                layer.enabled: true
 +                layer.smooth: true
 +                layer.effect: MultiEffect {
@@ -20,27 +20,4 @@
 +
                  source: {
                      let ic = model.icon || "";
-                     if (!ic) return "";
---- a/quickshell/dock/DockRunningButton.qml
-+++ b/quickshell/dock/DockRunningButton.qml
-@@ -1,4 +1,5 @@
- import QtQuick
-+import QtQuick.Effects
- import QtQuick.Layouts
- import "../"
- import "../reusables"
-@@ -153,6 +154,14 @@
-                 property bool failedLoad: false
-                 visible: source !== "" && status === Image.Ready && !failedLoad
- 
-+                // Tint icons with the matugen primary color so they follow the wallpaper
-+                layer.enabled: true
-+                layer.smooth: true
-+                layer.effect: MultiEffect {
-+                    colorization: 1.0
-+                    colorizationColor: ThemeBackend.primary
-+                }
-+
-                 source: {
-                     let ic = model.icon || "";
-                     if (!ic) return "";
+                     return AppMatcher.iconSource(ic);

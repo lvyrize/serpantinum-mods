@@ -1,0 +1,270 @@
+{
+    "general": {
+        "language": "en",
+        "avatarPath": "",
+        "muteSfx": false,
+        "weatherInterval": 15,
+        "weatherUnit": "metric",
+        "screenshotCaptureOnRelease": true
+    },
+    "syspanel": {
+        "clipExpandProgress": 0,
+        "clipExpanded": false,
+        "clipState": 1
+    },
+    "bar": {
+        "position": "top",
+        "width": 100,
+        "height": 40,
+        "opacity": 100,
+        "style": "modular",
+        "time": {
+            "format": "HH:mm:ss"
+        },
+        "autohide": false,
+        "autohideTimeout": 1000,
+        "modules": {
+            "left": [
+                "left",
+                "workspaces",
+                [
+                    "media",
+                    "vis"
+                ]
+            ],
+            "center": [
+                "timedate"
+            ],
+            "right": [
+                [
+                    "weather",
+                    "tray",
+                    "kb",
+                    "wifi",
+                    "bt",
+                    "vol",
+                    "bat"
+                ]
+            ]
+        },
+        "distinctPills": false,
+        "centerByEdges": true,
+        "groupColors": {
+            "g_kb": "#ff628c",
+            "g_tray": "#ccbeff",
+            "g_vis": "#ffb0d0",
+            "g_media": "#82d5c8",
+            "g_weather": "#2d4961"
+        },
+        "menuShowSettings": true,
+        "menuShowLauncher": true,
+        "hideEmptyWorkspaces": false,
+        "workspacesStyle": "pills",
+        "timeStyle": "classic",
+        "visAlignment": "center",
+        "visContinuous": true,
+        "sysmonStyle": "circle",
+        "visBarCount": 16,
+        "sysmonStats": [
+            "cpu",
+            "ram",
+            "temp"
+        ],
+        "menuStyle": "icon",
+        "mediaStyle": "classic",
+        "trayStyle": "default",
+        "weatherStyle": "default",
+        "kbStyle": "button",
+        "wifiStyle": "button",
+        "btStyle": "button",
+        "volStyle": "button",
+        "batStyle": "classic"
+    },
+    "theme": {
+        "fontFamily": "Adwaita Mono",
+        "borderRadius": 20,
+        "activePreset": "Obsidian",
+        "matugen": false,
+        "colors": {
+            "base": "#000000",
+            "blue": "#ffffff",
+            "crust": "#000000",
+            "green": "#ffffff",
+            "mantle": "#050505",
+            "maroon": "#808080",
+            "mauve": "#d0d0d0",
+            "overlay0": "#5a5a5a",
+            "overlay1": "#7a7a7a",
+            "overlay2": "#9a9a9a",
+            "peach": "#cccccc",
+            "pink": "#e0e0e0",
+            "red": "#a0a0a0",
+            "sapphire": "#e0e0e0",
+            "subtext0": "#a0a0a0",
+            "subtext1": "#c0c0c0",
+            "surface0": "#1a1a1a",
+            "surface1": "#2a2a2a",
+            "surface2": "#3a3a3a",
+            "teal": "#c0c0c0",
+            "text": "#ffffff",
+            "yellow": "#ffffff"
+        },
+        "blurBackground": true,
+        "blurStyle": "liquid",
+        "christmasDecorations": false
+    },
+    "idle": {
+        "enabled": false,
+        "actions": {
+            "dim": {
+                "id": "dim",
+                "timeout": 150,
+                "enabled": false,
+                "respectInhibitors": true,
+                "mprisInhibit": true,
+                "command": "",
+                "resumeCommand": "",
+                "isCustom": false
+            },
+            "dpms": {
+                "id": "dpms",
+                "timeout": 450,
+                "enabled": false,
+                "respectInhibitors": true,
+                "mprisInhibit": true,
+                "command": "",
+                "resumeCommand": "",
+                "isCustom": false
+            },
+            "lock": {
+                "id": "lock",
+                "timeout": 300,
+                "enabled": false,
+                "respectInhibitors": true,
+                "mprisInhibit": true,
+                "command": "",
+                "resumeCommand": "",
+                "isCustom": false
+            },
+            "suspend": {
+                "id": "suspend",
+                "timeout": 600,
+                "enabled": false,
+                "respectInhibitors": true,
+                "mprisInhibit": true,
+                "command": "",
+                "resumeCommand": "",
+                "isCustom": false
+            }
+        },
+        "lockOnSleep": false,
+        "manualInhibit": false,
+        "caffeineStartTime": 0,
+        "caffeineEndTime": 0
+    },
+    "notifications": {
+        "dnd": false,
+        "position": "top right",
+        "sound": true,
+        "soundFile": "__HOME__/.local/share/serpantinum/src/assets/sounds/notifications/Sneak.mp3"
+    },
+    "display": {
+        "monitors": {
+            "eDP-1": {
+                "enabled": false,
+                "scale": 1
+            },
+            "DP-3": {
+                "enabled": false
+            }
+        }
+    },
+    "dock": {
+        "enabled": true,
+        "position": "bottom",
+        "onTop": true,
+        "elementSize": 32,
+        "floating": false,
+        "background": true,
+        "exclusive": false,
+        "autohide": false,
+        "smartAutohide": true,
+        "autohideTimeout": 1100,
+        "editing": false,
+        "apps": [
+            {
+                "name": "Zen Browser",
+                "comment": "A fast, private and secure web browser built to improve your day-to-day experience.",
+                "desktop_id": "zen",
+                "icon": "zen-browser"
+            },
+            {
+                "name": "Sonora",
+                "comment": "A native music streaming client, built with Rust and GPUI",
+                "desktop_id": "sonora",
+                "icon": "sonora"
+            },
+            {
+                "name": "Steam",
+                "comment": "Application for managing and playing games on Steam",
+                "desktop_id": "steam",
+                "icon": "steam"
+            },
+            {
+                "name": "Vesktop",
+                "comment": "Vesktop is a custom Discord desktop app",
+                "desktop_id": "vesktop",
+                "icon": "vesktop"
+            },
+            {
+                "name": "Claude",
+                "comment": "Desktop application for Claude.ai",
+                "desktop_id": "com.anthropic.Claude",
+                "icon": "claude-desktop"
+            },
+            {
+                "name": "Vinegar",
+                "comment": "Run Roblox Studio on Linux",
+                "desktop_id": "org.vinegarhq.Vinegar",
+                "icon": "org.vinegarhq.Vinegar"
+            },
+            {
+                "name": "Sober",
+                "comment": "Play, chat & explore on Roblox",
+                "desktop_id": "org.vinegarhq.Sober",
+                "icon": "org.vinegarhq.Sober"
+            }
+        ],
+        "overrideBoundsCorrection": false,
+        "enableScrolling": false,
+        "visibleElements": 8,
+        "scrollingElements": 8,
+        "maxVisibleElements": 8,
+        "maxElements": 8,
+        "hoverScale": 114,
+        "cascadeScale": true,
+        "focusRunning": true,
+        "showRunningIndicators": true,
+        "showRunningApps": false,
+        "runningScope": "auto",
+        "iconsOnly": false
+    },
+    "wallpaperDir": "__HOME__/Pictures/Wallpapers",
+    "launcher": {
+        "position": "center",
+        "width": 600,
+        "itemCount": 6,
+        "terminalCommand": "kitty -e",
+        "smartRanking": true,
+        "searchProvider": "google"
+    },
+    "osd": {
+        "horizontalPosition": 50,
+        "verticalPosition": 91,
+        "orientation": "horizontal",
+        "showCapsLock": true,
+        "showNumLock": false,
+        "showAirplane": false,
+        "attachToBar": false
+    }
+}

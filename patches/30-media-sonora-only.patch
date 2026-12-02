@@ -26,14 +26,12 @@
              let playing = players.find(p => p.isPlaying);
              if (playing) return playing;
              let last = root.lastPlayingBus !== "" ? players.find(p => p.dbusName === root.lastPlayingBus) : null;
---- a/quickshell/bar/faces/media/MediaFace.qml
-+++ b/quickshell/bar/faces/media/MediaFace.qml
-@@ -76,7 +76,7 @@
+@@ -45,7 +59,7 @@
          let list = [];
          let vals = Mpris.players.values;
          for (let i = 0; i < vals.length; i++) {
 -            if (vals[i]) list.push(vals[i]);
-+            if (MprisController.isAllowedPlayer(vals[i])) list.push(vals[i]);
++            if (root.isAllowedPlayer(vals[i])) list.push(vals[i]);
          }
          return list;
      }

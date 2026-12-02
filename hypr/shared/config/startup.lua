@@ -1,0 +1,5 @@
+-- Apps to start when Hyprland starts. Copied once by install.sh; yours to edit.
+-- Example:
+-- hl.on("hyprland.start", function()
+--   hl.exec_cmd("steam -silent")
+-- end)
