@@ -6,7 +6,9 @@ This folder holds their local wallpaper/dock changes so they survive serpantinum
 **Niko (the desktop pet) moved to its own repo/folder: `~/.config/niko-pet`** (github.com/lvyrize/niko).
 
 ## Where things live
-- Serpantinum install (edited in place): `~/.local/share/serpantinum/src`. Restart the shell: `serpantinumd stop && serpantinumd start`
+- Serpantinum install (edited in place): `~/.local/share/serpantinum/src`; **2.7+** uses `serpantinum/current/src`
+  (`current` -> `versions/<id>`, files are read-only hardlinks into `objects/`, so apply.sh gives each patched file its
+  own copy first). `serpantinum_src` in `place.sh` picks the right one. Restart the shell: `serpantinumd stop && serpantinumd start`
 - Edited originals are kept next to each file as `*.bak`
 - This folder: `patches/NN-name.patch` (one patch per mod, paths relative to `src/`), `apply.sh` (applies each
   patch on its own after an update; a mod that no longer fits is reported as FAIL and the others still apply).

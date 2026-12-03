@@ -5,7 +5,8 @@
 set -e
 D="$(cd "$(dirname "$0")" && pwd)"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
-sed "s|$HOME|__HOME__|g" "$CFG/serpantinum/settings.json" | python3 -c '
+sed -e "s|$HOME/.local/share/serpantinum/current/src/|__HOME__/.local/share/serpantinum/src/|g" \
+    -e "s|$HOME|__HOME__|g" "$CFG/serpantinum/settings.json" | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
 d.get("general", {}).pop("location", None)

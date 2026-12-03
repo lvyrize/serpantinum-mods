@@ -47,7 +47,7 @@ else
 fi
 
 # 0. Packages (only the missing ones). Hyprland goes in first so serpantinum's installer picks it from KDE too.
-PKGS=(git curl patch python jq hyprland kitty fish fastfetch matugen playerctl)
+PKGS=(git curl patch python jq hyprland xdg-desktop-portal-hyprland kitty fish fastfetch matugen playerctl)
 [ "$PROFILE" = personal ] && PKGS+=(btop cava mpv micro)
 if [ -z "$NO_PACKAGES" ] && command -v pacman >/dev/null; then
     missing=()
@@ -59,11 +59,17 @@ if [ -z "$NO_PACKAGES" ] && command -v pacman >/dev/null; then
 fi
 
 # 0b. Serpantinum. Must run before the steps below: a fresh install replaces ~/.config/hypr with its stock files.
-if [ ! -d "$HOME/.local/share/serpantinum/src" ]; then
+# (2.7+ installs into serpantinum/current/src, older versions into serpantinum/src)
+serpantinum_installed() {
+    local b="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum"
+    [ -d "$b/current/src" ] || [ -d "$b/src" ]
+}
+if ! serpantinum_installed; then
     echo ":: Installing serpantinum. Its installer asks a few questions: the defaults are fine, and pick Hyprland"
     echo "   if it asks for a compositor."
-    tty_run bash -c "$(curl -fsSL "$SERPANTINUM_INSTALLER")"
-    [ -d "$HOME/.local/share/serpantinum/src" ] || { echo "serpantinum did not install; fix that and rerun."; exit 1; }
+    # Its exit code is not trusted (a warning can make it non-zero); the folder check below decides.
+    tty_run bash -c "$(curl -fsSL "$SERPANTINUM_INSTALLER")" || true
+    serpantinum_installed || { echo "serpantinum did not install; fix that and rerun."; exit 1; }
 fi
 
 # 1. Get or update this repo

@@ -1,4 +1,12 @@
-# Sourced by install.sh, terminal/install.sh and dots/install.sh.
+# Sourced by install.sh, apply.sh, autoapply/reapply.sh, terminal/install.sh and dots/install.sh.
+
+# serpantinum_src: the installed serpantinum src folder. 2.7+ keeps versions side by side under
+# versions/ with a `current` link; older versions installed straight into serpantinum/src.
+serpantinum_src() {
+    local base="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum"
+    if [ -d "$base/current/src" ]; then echo "$base/current/src"; else echo "$base/src"; fi
+}
+
 # place <source> <destination> <label>
 #   personal profile: symlink destination -> source, so edits on either side show up in git
 #   shared profile:   copy once; later runs keep the file as it is, so the owner's later changes never reach

@@ -36,7 +36,8 @@ copy_once() {   # copy_once <path under dots/> [filter command]; replaces __HOME
         return
     fi
     local tmp; tmp="$(mktemp)"
-    sed "s|__HOME__|$HOME|g" "$src" | if [ -n "$2" ]; then "$2"; else cat; fi > "$tmp"
+    # paths into serpantinum (e.g. the notification sound) point at this machine's install layout
+    sed -e "s|__HOME__/.local/share/serpantinum/src/|$(serpantinum_src)/|g" -e "s|__HOME__|$HOME|g" "$src" | if [ -n "$2" ]; then "$2"; else cat; fi > "$tmp"
     mkdir -p "$(dirname "$dst")"
     if [ -e "$dst" ] && ! cmp -s "$tmp" "$dst"; then backup "$dst" "dots/$1"; fi
     cp "$tmp" "$dst" && rm -f "$tmp" && touch "$mark" && echo "  done  dots/$1 (copied)"

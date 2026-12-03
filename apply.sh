@@ -5,7 +5,8 @@
 # Then restart: serpantinumd stop && serpantinumd start
 
 MODS_DIR="$(dirname "$(realpath "$0")")"
-TARGET="${SERPANTINUM_DIR:-$HOME/.local/share/serpantinum/src}"
+. "$MODS_DIR/place.sh"
+TARGET="${SERPANTINUM_DIR:-$(serpantinum_src)}"
 
 if [ ! -d "$TARGET" ]; then
     echo "serpantinum not found at $TARGET"
@@ -30,9 +31,12 @@ for p in "$MODS_DIR"/patches/*.patch; do
         failed+=("$name")
         continue
     fi
-    # keep the pristine upstream file as *.bak (used to regenerate the patch)
+    # keep the pristine upstream file as *.bak (used to regenerate the patch). Then give the file its own
+    # writable copy: since 2.7 installed files are read-only hardlinks into serpantinum's object store,
+    # shared with other installed versions, so they must never be edited in place.
     grep '^+++ b/' "$p" | sed 's|^+++ b/||; s|\t.*||' | while read -r f; do
         cp -f "$TARGET/$f" "$TARGET/$f.bak"
+        cat "$TARGET/$f.bak" > "$TARGET/$f.new" && mv -f "$TARGET/$f.new" "$TARGET/$f"
     done
     patch -p1 -s -f -d "$TARGET" < "$p" && echo "  done  $name" && applied=$((applied + 1))
 done

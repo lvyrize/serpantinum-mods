@@ -12,7 +12,8 @@ STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 STATE="$STATE_HOME/serpantinum-mods"
 LOG="$STATE/last-apply.log"
 VERSION_FILE="$STATE_HOME/serpantinum/version"
-SRC="${SERPANTINUM_DIR:-$HOME/.local/share/serpantinum/src}"
+. "$MODS/place.sh"
+SRC="${SERPANTINUM_DIR:-$(serpantinum_src)}"
 export PATH="$HOME/.local/bin:$PATH"
 mkdir -p "$STATE"
 
@@ -38,7 +39,9 @@ failed="$(grep '^  FAIL' <<<"$out" | awk '{print $2}' | xargs)"
 [ $rc -ne 0 ] && [ -z "$failed" ] && failed="apply.sh (exit $rc)"
 { date '+%F %T'; echo "serpantinum $version, src: $SRC"; echo "$out"; } > "$LOG"
 
-shell_running() { pgrep -f "quickshell -p $SRC/quickshell/Shell.qml" >/dev/null; }
+# The running shell's Shell.qml (2.7+ may start it through the `current` link or the resolved version path)
+shell_qml() { pgrep -ax quickshell | grep -o -- '-p [^ ]*serpantinum[^ ]*/quickshell/Shell\.qml' | head -1 | cut -c4-; }
+shell_running() { [ -n "$(shell_qml)" ]; }
 # Launch through Hyprland (Lua config: `hyprctl dispatch exec` no longer works) so the
 # program is not killed when this systemd service exits
 hypr_exec() { hyprctl eval "hl.exec_cmd([[$*]])" >/dev/null 2>&1; }
@@ -53,7 +56,7 @@ if [ "$applied" -gt 0 ] && [ -z "$NO_RESTART" ] && shell_running; then
         broken="the shell did not come back after restart"
     else
         files="$(grep -h '^+++ b/' "$MODS"/patches/*.patch | sed 's|^+++ b/||; s|\t.*||' | xargs -n1 basename | sort -u | paste -sd'|')"
-        errs="$(quickshell log -p "$SRC/quickshell/Shell.qml" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -iE 'error|is not a type|is not defined|cannot assign' | grep -E "$files" | tail -20)"
+        errs="$(quickshell log -p "$(shell_qml)" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -iE 'error|is not a type|is not defined|cannot assign' | grep -E "$files" | tail -20)"
         [ -n "$errs" ] && broken="QML errors in modded files" && { echo; echo "== QML errors after restart"; echo "$errs"; } >> "$LOG"
     fi
 fi
